@@ -19,10 +19,19 @@ import { cn } from "@/lib/utils";
 
 import { safeNextPath } from "../safe-next-path";
 
+type LoginFormProps = React.ComponentPropsWithoutRef<"div"> & {
+  /** Shown above the fields, e.g. why sign-in is needed. */
+  notice?: React.ReactNode;
+  /** Sign-up link; pass the same next path so sign-up returns to the same place. */
+  signUpHref?: string;
+};
+
 export function LoginForm({
   className,
+  notice,
+  signUpHref = "/auth/sign-up",
   ...props
-}: React.ComponentPropsWithoutRef<"div">) {
+}: LoginFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -60,7 +69,8 @@ export function LoginForm({
           </CardTitle>
           <CardDescription>이메일과 비밀번호를 입력하세요.</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col gap-6">
+          {notice}
           <form onSubmit={handleLogin}>
             <div className="flex flex-col gap-6">
               <div className="grid gap-2">
@@ -91,7 +101,7 @@ export function LoginForm({
             </div>
             <div className="mt-4 text-center text-sm">
               계정이 없으신가요?{" "}
-              <Link href="/auth/sign-up" className="underline underline-offset-4">
+              <Link href={signUpHref} className="underline underline-offset-4">
                 회원가입
               </Link>
             </div>

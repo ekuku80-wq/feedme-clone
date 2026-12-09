@@ -1,4 +1,4 @@
-import { Converter } from "@/features/url-to-markdown";
+import { HomeConverter } from "./_components/home-converter";
 
 export default function Home() {
   return (
@@ -13,7 +13,7 @@ export default function Home() {
             ChatGPT·Claude에서 바로 열 수 있어요.
           </p>
         </div>
-        <Converter />
+        <HomeConverter />
       </main>
     </div>
   );

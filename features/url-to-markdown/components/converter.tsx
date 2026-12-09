@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { CircleAlertIcon, FileTextIcon, LinkIcon, XIcon } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -21,6 +21,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { isWebUrl, type ConvertResponse, type ConvertedPage } from "../page";
@@ -42,14 +43,21 @@ type View =
   | { status: "failed" }
   | { status: "done"; page: ConvertedPage };
 
-export function Converter() {
+type Props = {
+  /** A result to show right away instead of the empty state. */
+  initialPage?: ConvertedPage;
+  /** Rendered at the top of the export panel for each result, e.g. a save button. */
+  saveSlot?: (page: ConvertedPage) => ReactNode;
+};
+
+export function Converter({ initialPage, saveSlot }: Props = {}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const requestId = useRef(0);
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(initialPage?.url ?? "");
   const [invalid, setInvalid] = useState(false);
-  const [view, setView] = useState<View>({ status: "empty" });
-  const [prompt, setPrompt] = useState<string | null>(null);
-  const [customPrompt, setCustomPrompt] = useState("");
+  const [view, setView] = useState<View>(
+    initialPage ? { status: "done", page: initialPage } : { status: "empty" }
+  );
 
   async function convert(value: string) {
     const target = value.trim();
@@ -58,8 +66,6 @@ export function Converter() {
       return;
     }
     setInvalid(false);
-    setPrompt(null);
-    setCustomPrompt("");
     setView({ status: "loading" });
 
     const id = ++requestId.current;
@@ -83,8 +89,6 @@ export function Converter() {
     setUrl("");
     setInvalid(false);
     setView({ status: "empty" });
-    setPrompt(null);
-    setCustomPrompt("");
     inputRef.current?.focus();
   }
 
@@ -160,10 +164,14 @@ export function Converter() {
           </div>
           <ExportPanel
             page={view.page}
-            prompt={prompt}
-            customPrompt={customPrompt}
-            onPromptChange={setPrompt}
-            onCustomPromptChange={setCustomPrompt}
+            header={
+              saveSlot && (
+                <>
+                  {saveSlot(view.page)}
+                  <Separator />
+                </>
+              )
+            }
           />
         </div>
       )}
