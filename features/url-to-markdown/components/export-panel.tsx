@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CopyIcon, DownloadIcon } from "lucide-react";
 import { toast } from "sonner";
 
@@ -27,19 +27,16 @@ const PROMPT_OPTIONS = [...PRESET_PROMPTS, CUSTOM_PROMPT];
 
 type Props = {
   page: ConvertedPage;
-  prompt: string | null;
-  customPrompt: string;
-  onPromptChange: (prompt: string | null) => void;
-  onCustomPromptChange: (value: string) => void;
+  /** Shown above the export actions, e.g. the save button. */
+  header?: ReactNode;
+  /** Shown below the export actions, e.g. the delete button. */
+  footer?: ReactNode;
 };
 
-export function ExportPanel({
-  page,
-  prompt,
-  customPrompt,
-  onPromptChange,
-  onCustomPromptChange,
-}: Props) {
+/** Copy, download, and LLM handoff. The chosen prompt is one-off and lives only while this panel is mounted. */
+export function ExportPanel({ page, header, footer }: Props) {
+  const [prompt, setPrompt] = useState<string | null>(null);
+  const [customPrompt, setCustomPrompt] = useState("");
   const customRef = useRef<HTMLTextAreaElement>(null);
   const markdown = exportMarkdown(page);
 
@@ -100,6 +97,7 @@ export function ExportPanel({
 
   return (
     <Card size="sm" className="gap-4 px-4 lg:sticky lg:top-6">
+      {header}
       <div>
         <p className="text-sm font-semibold">Markdown 내보내기</p>
         <p className="mt-0.5 text-[13px] text-muted-foreground">
@@ -131,7 +129,7 @@ export function ExportPanel({
           spacing={1.5}
           className="w-full flex-wrap"
           value={prompt ? [prompt] : []}
-          onValueChange={(value) => onPromptChange(value[0] ?? null)}
+          onValueChange={(value) => setPrompt(value[0] ?? null)}
         >
           {PROMPT_OPTIONS.map((option) => (
             <ToggleGroupItem
@@ -149,7 +147,7 @@ export function ExportPanel({
             aria-label="직접 입력한 프롬프트"
             placeholder="예: 핵심 수치만 표로 정리해줘"
             value={customPrompt}
-            onChange={(event) => onCustomPromptChange(event.target.value)}
+            onChange={(event) => setCustomPrompt(event.target.value)}
           />
         )}
         <div className="grid grid-cols-2 gap-2">
@@ -157,6 +155,7 @@ export function ExportPanel({
           <Button onClick={() => openIn("claude")}>Claude로 열기</Button>
         </div>
       </div>
+      {footer}
     </Card>
   );
 }
